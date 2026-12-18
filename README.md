@@ -14,6 +14,7 @@ Version: 0.2.0
 
 * [Installation](#installation)
 * [Running ibd-cluster](#running-ibd-cluster)
+  * [Docker and Apptainer](#docker-and-apptainer)
   * [Required Parameters](#required-parameters)
   * [Optional Parameters](#optional-parameters)
 * [Output files](#output-files)
@@ -61,6 +62,27 @@ The shell script
 will run an **ibd-cluster** test analysis.
 
 [Back to Contents](#contents)
+
+### Docker and Apptainer
+
+Build the Docker image from the repository root. Docker runs **ibd-cluster**
+as the entrypoint, so pass the arguments directly after the image name.
+
+    docker build -t ibd-cluster .
+    docker run --rm ibd-cluster --help
+    docker run --rm -v "$PWD:/data" ibd-cluster gt=input.vcf.gz map=genetic.map out=results
+
+The mount makes files in the current directory available under `/data`,
+the container's working directory, and saves output there on the host.
+For an already running container, use `docker exec CONTAINER_NAME ibd-cluster --help`.
+
+With Apptainer, pull a release that includes the launcher or use an existing
+SIF built from that release. The `exec` command takes the executable name
+after the image filename.
+
+    apptainer pull ibd-cluster.sif docker://mvandenancker/ibd-cluster:latest
+    apptainer exec ibd-cluster.sif ibd-cluster --help
+    apptainer exec ibd-cluster.sif ibd-cluster gt=input.vcf.gz map=genetic.map out=results
 
 ### Required Parameters
 

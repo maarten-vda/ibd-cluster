@@ -8,5 +8,9 @@ FROM eclipse-temurin:17-jre
 COPY --from=build /build/ibd-cluster.jar /opt/ibd-cluster.jar
 COPY LICENSE-2.0.txt /opt/
 WORKDIR /data
-RUN java -jar /opt/ibd-cluster.jar help
-ENTRYPOINT ["java", "-jar", "/opt/ibd-cluster.jar"]
+RUN printf '%s\n' '#!/bin/sh' \
+    'case "$1" in -h|--help) set -- help ;; esac' \
+    'exec java -jar /opt/ibd-cluster.jar "$@"' > /usr/local/bin/ibd-cluster \
+    && chmod 755 /usr/local/bin/ibd-cluster \
+    && ibd-cluster --help
+ENTRYPOINT ["ibd-cluster"]
